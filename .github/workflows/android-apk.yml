@@ -1,0 +1,33 @@
+
+name: Build SCP Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          include-templates: true
+
+      - name: Build APK
+        run: |
+          cd SCP_Secret_Facility_APK_Builder
+          mkdir -p build
+          godot --headless --editor --path . --quit
+          godot --headless --path . --export-debug Android build/SCP_Secret_Facility.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCP-Android-APK
+          path: SCP_Secret_Facility_APK_Builder/build/SCP_Secret_Facility.apk
